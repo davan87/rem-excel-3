@@ -2448,11 +2448,11 @@ function toonLeerkracht() {
     teken();
   });
   const teken = () => {
-    res.sort((a, b) => a.naam.localeCompare(b.naam));
+    res.sort((a, b) => (a.klas || "").localeCompare(b.klas || "") || a.naam.localeCompare(b.naam));
     const ids = Object.keys(OEF);
-    const tb = el("table", { class: "lk" }, el("tr", {}, el("th", {}, "Leerling"), el("th", {}, "Klaar"), el("th", {}, "Gedownload"), ...ids.map(i => el("th", { title: OEF[i].titel }, i))));
+    const tb = el("table", { class: "lk" }, el("tr", {}, el("th", {}, "Klas"), el("th", {}, "Leerling"), el("th", {}, "Klaar"), el("th", {}, "Gedownload"), ...ids.map(i => el("th", { title: OEF[i].titel }, i))));
     for (const d of res) {
-      tb.append(el("tr", {}, el("td", { class: "n" }, d.naam), el("td", {}, `${d.klaar}/${d.totaal}`), el("td", {}, new Date(d.gedownload).toLocaleString("nl-BE", { dateStyle: "short", timeStyle: "short" })),
+      tb.append(el("tr", {}, el("td", {}, d.klas), el("td", { class: "n" }, d.naam), el("td", {}, `${d.klaar}/${d.totaal}`), el("td", {}, new Date(d.gedownload).toLocaleString("nl-BE", { dateStyle: "short", timeStyle: "short" })),
         ...ids.map(i => { if (!d.oefeningen.includes(i)) return el("td", { style: "background:#f4f4f4" }, ""); const p = d.voortgang[i]; if (!p || !p.klaar) return el("td", { style: "background:#fde8e8", title: p ? `${p.pogingen} pogingen` : "niet geopend" }, p ? "…" + p.pogingen : "–"); return el("td", { style: "background:#dff3e5", title: `${p.pogingen} poging(en), ${p.hints} hint(s)` }, sterren(p.sterren)); })));
     }
     uit.replaceChildren(res.length ? tb : el("p", { class: "muted" }, "Nog geen bestanden ingelezen."));
